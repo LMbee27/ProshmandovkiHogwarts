@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Архив истории</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=PT+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b1a20;--panel:#25232b;--ink:#ddd6cb;--mute:#9d968f;--gold:#c59b5f;--paper:#34302e;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'PT Serif',Georgia,serif}
+main,nav,header{max-width:900px;margin:auto;padding:0 20px}
+nav{display:flex;flex-wrap:wrap;gap:18px;padding-top:16px}
+a{color:var(--gold);text-decoration:none}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 16px}
+h1{font-size:clamp(2.6rem,8vw,4.5rem)}h2{font-size:2.2rem}h3{font-size:1.4rem;margin:8px 0 0}
+header{padding-top:70px}header p{max-width:60ch;color:var(--mute)}
+section{padding-top:72px}
+.tree{display:flex;flex-direction:column;align-items:center}
+.gen{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.line{width:1px;height:28px;background:var(--gold)}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--panel);border:1px solid #47424c;padding:8px 16px}
+button:hover,button:focus-visible{border-color:var(--gold)}
+button:disabled{opacity:.35;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.card{padding:10px;text-align:center}
+.pic{aspect-ratio:3/4;display:grid;place-items:center;background:var(--paper) center/cover;font:500 3rem 'Cormorant Garamond',serif;color:var(--gold)}
+small{display:block;color:var(--mute)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--gold);max-width:min(420px,90vw)}
+dialog::backdrop{background:#000a}
+.album{background:var(--paper);border-left:14px solid #49323a;padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:24px;min-height:300px}
+figure{margin:0;background:#d9d1c2;color:#302a26;padding:10px 10px 6px;rotate:-1.5deg;align-self:start}
+figure:nth-child(2){rotate:1.8deg;margin-top:30px}
+figure .pic{aspect-ratio:4/3;background-color:#57504b}
+figcaption{font:500 1.15rem 'Cormorant Garamond',serif;text-align:center;padding-top:6px}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+dl{border-left:1px solid var(--gold);padding-left:20px}dt{color:var(--gold)}dd{margin:0 0 20px}
+footer{height:60px}
+@media(max-width:560px){.album{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav><a href="#tree">Древо</a><a href="#people">Персонажи</a><a href="#album">Альбом</a><a href="#time">Хронология</a></nav>
+<header><h1 id="title">Архив истории</h1><p id="intro">Если видите эту строку, проверьте файл data.js: возможно, пропущена запятая или кавычка.</p></header>
+<main>
+<section id="tree"><h2>Древо семьи</h2><div class="tree" id="treeBox"></div></section>
+<section id="people"><h2>Персонажи</h2><div class="grid" id="grid"></div></section>
+<section id="album"><h2>Фотоальбом</h2><div class="album" id="page"></div>
+<div class="pager"><button id="prev">Назад</button><span id="num"></span><button id="next">Дальше</button></div></section>
+<section id="time"><h2>Хронология</h2>
+<dl id="dates"></dl></section>
+<footer></footer>
+</main>
+<dialog id="dlg"><div id="info"></div><form method="dialog"><button>Закрыть</button></form></dialog>
+<script src="data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function pic(p){const d=el('div','pic',p.photo?'':p.name[0]);if(p.photo)d.style.backgroundImage=`url("${p.photo}")`;return d}
+function show(p){$('info').replaceChildren(el('h3','',p.name),el('small','',p.role),el('p','',p.about));$('dlg').showModal()}
+document.title=$('title').textContent=title;$('intro').textContent=intro;
+dates.forEach(([y,t])=>$('dates').append(el('dt','',y),el('dd','',t)));
+[...new Set(people.map(p=>p.gen))].sort((a,b)=>a-b).forEach((g,i)=>{if(i)$('treeBox').append(el('div','line'));const row=el('div','gen');people.filter(p=>p.gen===g).forEach(p=>{const b=el('button','',p.name);b.onclick=()=>show(p);row.append(b)});$('treeBox').append(row)});
+people.forEach(p=>{const b=el('button','card');b.append(pic(p),el('h3','',p.name),el('small','',p.role));b.onclick=()=>show(p);$('grid').append(b)});
+let n=0;
+function draw(){$('page').replaceChildren(...pages[n].map(([src,t])=>{const f=el('figure'),d=el('div','pic');if(src)d.style.backgroundImage=`url("${src}")`;f.append(d,el('figcaption','',t));return f}));$('num').textContent=`Разворот ${n+1} из ${pages.length}`;$('prev').disabled=n===0;$('next').disabled=n===pages.length-1}
+$('prev').onclick=()=>{n--;draw()};$('next').onclick=()=>{n++;draw()};draw();
+</script>
+</body>
+</html>
